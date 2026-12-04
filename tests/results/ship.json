@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "experiment": "checkout-cta-urgency",
+  "source": { "type": "hosted", "url": "https://cloud.dif.sh", "synced_commit": "3f2a9c1d5e7b8a6f4c2d1e0f9a8b7c6d5e4f3a2b" },
+  "generated_at": "2026-12-04T09:30:00Z",
+  "range": { "start": "2026-11-01T00:00:00Z", "end": "2026-12-04T09:30:00Z" },
+  "days": 33,
+  "kind": "experiment",
+  "control": "control",
+  "arms": [
+    { "id": "control", "weight": 50, "users": 10480 },
+    { "id": "variant_a", "weight": 50, "users": 10391 }
+  ],
+  "contaminated_users": 12,
+  "srm": { "p_value": 0.5377, "tripped": false },
+  "metrics": [
+    {
+      "id": "completed_checkout", "role": "primary", "kind": "conversion", "direction": "increase",
+      "definition_commit": "3f2a9c1d5e7b8a6f4c2d1e0f9a8b7c6d5e4f3a2b", "definition_dirty": false, "status": "analyzed",
+      "arms": [
+        { "id": "control", "users": 10480, "users_with_value": 524, "value": 0.05 },
+        { "id": "variant_a", "users": 10391, "users_with_value": 561, "value": 0.054, "lift": 8.0, "ci95": [1.2, 14.8], "p_value": 0.0207, "significant": true, "harm": false }
+      ]
+    },
+    {
+      "id": "refund_rate", "role": "guardrail", "kind": "ratio", "direction": "decrease",
+      "definition_commit": null, "definition_dirty": false, "status": "analyzed",
+      "arms": [
+        { "id": "control", "users": 10480, "users_with_value": 90, "value": 0.0181 },
+        { "id": "variant_a", "users": 10391, "users_with_value": 88, "value": 0.0179, "lift": -1.1, "ci95": [-9.6, 7.4], "p_value": 0.7984, "significant": false, "harm": false }
+      ]
+    },
+    {
+      "id": "support_tickets", "role": "guardrail", "kind": "count", "direction": "decrease",
+      "definition_commit": null, "definition_dirty": false, "status": "not_analyzed",
+      "reason": "event support_ticket has no events in range", "arms": []
+    }
+  ],
+  "verdict": "ship",
+  "reasons": ["variant_a +8.0% completed_checkout (95% CI +1.2% to +14.8%), p=0.021."],
+  "next_action": { "kind": "conclude", "summary": "Conclude and ship variant_a." },
+  "decision_draft": null,
+  "caveats": [],
+  "progress": { "per_arm_min": 10391, "required_per_arm": 9800, "eta_days": 0 },
+  "dashboard_url": null
+}

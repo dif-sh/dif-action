@@ -64,6 +64,13 @@ jobs:
         run: |
           test "${{ steps.clash-validate.outcome }}" = "failure"
 
+  results-comment:
+    name: results comment text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash tests/render-results.sh
+
   pinned-version:
     name: pinned version, install only
     runs-on: ubuntu-latest
