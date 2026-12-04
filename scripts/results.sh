@@ -34,8 +34,12 @@ cd "$WORKDIR" || exit 0
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 
-ids="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
-  --jq '.[] | select(.status != "removed") | .filename' 2>/dev/null |
+if ! changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
+  --jq '.[] | select(.status != "removed") | .filename' 2>/dev/null)"; then
+  echo "::warning title=dif results::could not list the pull request's files. The github-token input is missing or cannot read this pull request."
+  exit 0
+fi
+ids="$(printf '%s\n' "$changed" |
   sed -n -E "s#^${prefix}dif/experiments/(active|concluded)/([^/]+)\\.md\$#\\2#p" | sort -u)"
 if [ -z "$ids" ]; then
   echo "dif results: this pull request changes no experiment file."
