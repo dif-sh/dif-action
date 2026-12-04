@@ -31,6 +31,14 @@ inputs:
     description: "Set to `true` to install dif and add it to PATH without running a verb."
     required: false
     default: "false"
+  results:
+    description: "Set to `true` to post or update one pull request comment with `dif results` for each experiment file the pull request changes. Runs on pull_request events only. Skipped quietly when results are not available."
+    required: false
+    default: "false"
+  github-token:
+    description: "Token that posts the results comment. Needs `pull-requests: write`. Used only when `results` is `true`."
+    required: false
+    default: ${{ github.token }}
 
 outputs:
   version:
@@ -60,3 +68,12 @@ runs:
         DIF_WORKING_DIRECTORY: ${{ inputs.working-directory }}
         DIF_ANNOTATIONS: ${{ inputs.annotations }}
       run: bash "${GITHUB_ACTION_PATH}/scripts/run.sh"
+
+    - name: Post dif results
+      if: ${{ inputs.results == 'true' && inputs.install-only != 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        DIF_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        DIF_PR_NUMBER: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: bash "${GITHUB_ACTION_PATH}/scripts/results.sh"

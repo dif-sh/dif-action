@@ -61,6 +61,29 @@ Point `working-directory` at the folder that contains `dif/`.
           working-directory: apps/web
 ```
 
+### Post results on the pull request
+
+Set `results: "true"` and the action comments on each pull request that changes an experiment file. For every changed file under `dif/experiments/` it runs `dif results <id> --json`, then posts one comment with the verdict, the sample size per variant, and the lift, 95% interval and p-value for each metric. The next push updates the same comment.
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  dif:
+    runs-on: ubuntu-latest
+    env:
+      DIF_DB_TOKEN: ${{ secrets.DIF_DB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dif-sh/dif-action@v1
+        with:
+          results: "true"
+```
+
+`dif results` reads the data source set in `dif/config.yaml`. Give it the credentials that source needs as `env` on the job, as above for a self-hosted dif-db. The step never fails the job: when results are not available (no login, source unreachable, no data yet), it logs a notice and posts nothing. It runs on `pull_request` events only. Pull requests from forks get a read-only token, so the comment is skipped with a warning there.
+
 ### Install dif and run your own commands
 
 ```yaml
@@ -79,6 +102,8 @@ Point `working-directory` at the folder that contains `dif/`.
 | `args` | empty | Extra arguments for the verb, split on whitespace. Example: `--out src/generated`. Arguments that contain spaces are not supported. |
 | `working-directory` | `.` | Directory that contains the `dif/` folder, relative to the repository root. |
 | `annotations` | `true` | Turn each dif error and warning into a GitHub annotation on the file it names. Set to `false` to print the log only. |
+| `results` | `false` | Post or update a pull request comment with `dif results` for each changed experiment file. See above. |
+| `github-token` | `github.token` | Token that posts the comment. Needs `pull-requests: write`. |
 | `install-only` | `false` | Install dif and add it to `PATH` without running a verb. |
 
 ## Outputs
@@ -205,12 +230,14 @@ There is no Windows arm64 binary. The action stops with an error on that runner.
 
 - It does not change a rollout. Weights and variants are compiled into the client by `dif build`; changing them means editing the `.md` file and merging it.
 - It does not commit `dif/generated/` or open a pull request.
-- It does not send anything to Dif Cloud and reads no key.
+- It does not send anything to Dif Cloud and reads no key. With `results: "true"`, `dif results` calls the data source you configured.
 - It does not run your tests or build your app.
 
 ## Development
 
 `.github/workflows/test.yml` runs the action on Linux x64, Linux arm64, macOS and Windows against two fixtures: `tests/fixtures/pass` must exit 0 and write `dif/generated/client.ts`, and `tests/fixtures/clash` must fail the step and write nothing.
+
+`tests/render-results.sh` checks the comment text against `tests/results/ship.json`, a saved `dif results --json` object. It needs `jq`.
 
 To run the same scripts locally with `dif` already on your `PATH`:
 
